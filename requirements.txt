@@ -1,1 +1,5 @@
-streamlit, pandas, numpy, scikit-learn, networkx, matplotlib
+streamlit
+pandas
+numpy
+networkx
+matplotlib
