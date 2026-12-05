@@ -3,7 +3,6 @@ import pandas as pd
 import numpy as np
 import networkx as nx
 import matplotlib.pyplot as plt
-from sklearn.metrics import precision_score, recall_score, confusion_matrix
 
 st.set_page_config(page_title="FinCrime & Money Mule Detection", layout="wide")
 
@@ -27,12 +26,18 @@ threshold = st.sidebar.slider(
 )
 
 preds = (df["fraud_prob"] >= threshold).astype(int)
-prec = precision_score(df["actual_fraud"], preds, zero_division=0)
-rec = recall_score(df["actual_fraud"], preds, zero_division=0)
-tn, fp, fn, tp = confusion_matrix(df["actual_fraud"], preds).ravel()
+actual = df["actual_fraud"].astype(int)
 
-fraud_saved = df[(df["actual_fraud"] == 1) & (preds == 1)]["amount"].sum()
-fraud_missed = df[(df["actual_fraud"] == 1) & (preds == 0)]["amount"].sum()
+# Calculate Confusion Matrix & Metrics using pure NumPy/Pandas
+tp = int(((preds == 1) & (actual == 1)).sum())
+fp = int(((preds == 1) & (actual == 0)).sum())
+fn = int(((preds == 0) & (actual == 1)).sum())
+
+prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+rec = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+
+fraud_saved = df[(actual == 1) & (preds == 1)]["amount"].sum()
+fraud_missed = df[(actual == 1) & (preds == 0)]["amount"].sum()
 
 # KPI Metrics Row
 col1, col2, col3, col4 = st.columns(4)
